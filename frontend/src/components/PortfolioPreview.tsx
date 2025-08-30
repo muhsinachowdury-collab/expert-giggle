@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { PortfolioData, Theme } from '../types/portfolio';
 import { AboutSection } from './preview/AboutSection';
 import { ExperienceSection } from './preview/ExperienceSection';
@@ -39,7 +39,18 @@ export const PortfolioPreview: React.FC<PortfolioPreviewProps> = ({
   theme,
   activeSection
 }) => {
+  const sectionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const themeStyle = themeClasses[theme];
+
+  useEffect(() => {
+    // Scroll to active section
+    if (activeSection && sectionRefs.current[activeSection]) {
+      sectionRefs.current[activeSection]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  }, [activeSection]);
 
   const renderSection = (sectionId: string) => {
     if (!portfolioData.enabledSections.includes(sectionId)) return null;
@@ -50,37 +61,61 @@ export const PortfolioPreview: React.FC<PortfolioPreviewProps> = ({
     switch (sectionId) {
       case 'about':
         return (
-          <div key={sectionId} className={`transition-all duration-300 ${sectionClass}`}>
+          <div 
+            key={sectionId} 
+            ref={el => sectionRefs.current[sectionId] = el}
+            className={`transition-all duration-300 ${sectionClass}`}
+          >
             <AboutSection personalInfo={portfolioData.personalInfo} theme={themeStyle} />
           </div>
         );
       case 'experience':
         return (
-          <div key={sectionId} className={`transition-all duration-300 ${sectionClass}`}>
+          <div 
+            key={sectionId} 
+            ref={el => sectionRefs.current[sectionId] = el}
+            className={`transition-all duration-300 ${sectionClass}`}
+          >
             <ExperienceSection experiences={portfolioData.experiences} theme={themeStyle} />
           </div>
         );
       case 'projects':
         return (
-          <div key={sectionId} className={`transition-all duration-300 ${sectionClass}`}>
+          <div 
+            key={sectionId} 
+            ref={el => sectionRefs.current[sectionId] = el}
+            className={`transition-all duration-300 ${sectionClass}`}
+          >
             <ProjectsSection projects={portfolioData.projects} theme={themeStyle} />
           </div>
         );
       case 'skills':
         return (
-          <div key={sectionId} className={`transition-all duration-300 ${sectionClass}`}>
+          <div 
+            key={sectionId} 
+            ref={el => sectionRefs.current[sectionId] = el}
+            className={`transition-all duration-300 ${sectionClass}`}
+          >
             <SkillsSection skills={portfolioData.skills} theme={themeStyle} />
           </div>
         );
       case 'education':
         return (
-          <div key={sectionId} className={`transition-all duration-300 ${sectionClass}`}>
+          <div 
+            key={sectionId} 
+            ref={el => sectionRefs.current[sectionId] = el}
+            className={`transition-all duration-300 ${sectionClass}`}
+          >
             <EducationSection education={portfolioData.education} theme={themeStyle} />
           </div>
         );
       case 'contact':
         return (
-          <div key={sectionId} className={`transition-all duration-300 ${sectionClass}`}>
+          <div 
+            key={sectionId} 
+            ref={el => sectionRefs.current[sectionId] = el}
+            className={`transition-all duration-300 ${sectionClass}`}
+          >
             <ContactSection personalInfo={portfolioData.personalInfo} theme={themeStyle} />
           </div>
         );
@@ -90,7 +125,7 @@ export const PortfolioPreview: React.FC<PortfolioPreviewProps> = ({
   };
 
   return (
-    <div className="p-8 max-w-4xl mx-auto">
+    <div className="p-8 max-w-4xl mx-auto bg-gray-50 min-h-full">
       <div className="space-y-12">
         {portfolioData.sectionOrder.map(sectionId => renderSection(sectionId))}
       </div>

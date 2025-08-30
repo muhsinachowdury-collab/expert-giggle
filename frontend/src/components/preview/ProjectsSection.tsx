@@ -31,13 +31,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects, them
           <div key={project.id} className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-200">
             {project.imageUrl && (
               <div className="relative">
-                <Image
-                  src={project.imageUrl}
-                  alt={project.title}
-                  width={400}
-                  height={192}
-                  className="w-full h-48 object-cover"
-                />
+                <div className="w-full h-48 relative">
+                  <Image
+                    src={project.imageUrl}
+                    alt={project.title}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
                 {project.featured && (
                   <div className="absolute top-4 right-4">
                     <div className={`${theme.accent} text-white p-2 rounded-full`}>

@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SectionManager } from './SectionManager';
 import { PersonalInfoEditor } from './editors/PersonalInfoEditor';
 import { ExperienceEditor } from './editors/ExperienceEditor';
 import { ProjectsEditor } from './editors/ProjectEditor';
 import { SkillsEditor } from './editors/SkillEditor';
 import { EducationEditor } from './editors/EducationEditor';
-import { PortfolioData, Project, Skill } from '../types/portfolio';
+import { PortfolioData } from '../types/portfolio';
 
 interface PortfolioBuilderProps {
   portfolioData: PortfolioData;
@@ -20,6 +20,15 @@ export const PortfolioBuilder: React.FC<PortfolioBuilderProps> = ({
   activeSection,
   onSectionChange
 }) => {
+  // Auto-save functionality
+  useEffect(() => {
+    const autoSaveTimer = setTimeout(() => {
+      // Auto-save logic can be added here if needed
+    }, 2000);
+
+    return () => clearTimeout(autoSaveTimer);
+  }, [portfolioData]);
+
   const renderEditor = () => {
     switch (activeSection) {
       case 'about':
@@ -40,14 +49,14 @@ export const PortfolioBuilder: React.FC<PortfolioBuilderProps> = ({
         return (
           <ProjectsEditor
             projects={portfolioData.projects}
-            onUpdate={(projects: Project[]) => onUpdateData({ projects })}
+            onUpdate={(projects) => onUpdateData({ projects })}
           />
         );
       case 'skills':
         return (
           <SkillsEditor
             skills={portfolioData.skills}
-            onUpdate={(skills: Skill[]) => onUpdateData({ skills })}
+            onUpdate={(skills) => onUpdateData({ skills })}
           />
         );
       case 'education':
@@ -73,7 +82,7 @@ export const PortfolioBuilder: React.FC<PortfolioBuilderProps> = ({
         enabledSections={portfolioData.enabledSections}
         activeSection={activeSection}
         onSectionChange={onSectionChange}
-        onUpdateOrder={(sectionOrder: string[]) => onUpdateData({ sectionOrder })}
+        onUpdateOrder={(sectionOrder) => onUpdateData({ sectionOrder })}
         onToggleSection={(section: string) => {
           const enabledSections = portfolioData.enabledSections.includes(section)
             ? portfolioData.enabledSections.filter(s => s !== section)

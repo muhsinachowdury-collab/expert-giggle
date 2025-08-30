@@ -22,13 +22,21 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ personalInfo, theme 
     <section className="mb-12">
       <div className="text-center mb-8">
         <div className="relative w-32 h-32 mx-auto mb-6">
-          <Image
-            src={personalInfo.profileImage || '/default-avatar.png'}
-            alt={personalInfo.name}
-            width={128}
-            height={128}
-            className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
-          />
+          {personalInfo.profileImage ? (
+            <Image
+              src={personalInfo.profileImage}
+              alt={personalInfo.name}
+              width={128}
+              height={128}
+              className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
+            />
+          ) : (
+            <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 border-4 border-white shadow-lg flex items-center justify-center">
+              <span className="text-white text-2xl font-bold">
+                {personalInfo.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+              </span>
+            </div>
+          )}
         </div>
         
         <h1 className="text-4xl font-bold text-gray-900 mb-2">
@@ -42,11 +50,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ personalInfo, theme 
         <p className="text-gray-600 max-w-2xl mx-auto leading-relaxed">
           {personalInfo.bio}
         </p>
-      </div>
 
         <p className={`text-lg italic ${theme.secondary} mb-4`}>
           {personalInfo.slogan}
         </p>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-3xl mx-auto">
         {personalInfo.email && (
           <a
@@ -110,7 +119,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ personalInfo, theme 
             <span className="text-gray-700">GitHub</span>
           </a>
         )}
-          {personalInfo.bio}
         
         {personalInfo.socialLinks.twitter && (
           <a

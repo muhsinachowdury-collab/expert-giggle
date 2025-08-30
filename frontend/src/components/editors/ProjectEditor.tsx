@@ -13,6 +13,33 @@ export const ProjectsEditor: React.FC<ProjectsEditorProps> = ({
   projects,
   onUpdate,
 }) => {
+  // Handle image upload for projects
+  const handleImageUpload = async (projectId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/uploads/image`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        updateProject(projectId, { imageUrl: data.imageUrl });
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+    }
+  };
+
   const addProject = () => {
     const newProject: Project = {
       id: Date.now().toString(),
@@ -161,17 +188,25 @@ export const ProjectsEditor: React.FC<ProjectsEditorProps> = ({
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Project Image URL
+                  Project Image
                 </label>
-                <input
-                  type="url"
-                  value={project.imageUrl}
-                  onChange={(e) =>
-                    updateProject(project.id, { imageUrl: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="https://example.com/project-screenshot.jpg"
-                />
+                <div className="space-y-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleImageUpload(project.id, e)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="url"
+                    value={project.imageUrl}
+                    onChange={(e) =>
+                      updateProject(project.id, { imageUrl: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Or paste image URL"
+                  />
+                </div>
               </div>
 
               <div>

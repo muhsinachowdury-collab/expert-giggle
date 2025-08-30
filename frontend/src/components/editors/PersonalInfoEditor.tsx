@@ -12,6 +12,33 @@ export const PersonalInfoEditor: React.FC<PersonalInfoEditorProps> = ({
   personalInfo,
   onUpdate,
 }) => {
+  // Handle file upload for profile image
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/uploads/image`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        handleChange('profileImage', data.imageUrl);
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+    }
+  };
+
   const handleChange = (field: keyof PersonalInfo, value: string) => {
     onUpdate({ ...personalInfo, [field]: value });
   };
@@ -101,15 +128,23 @@ export const PersonalInfoEditor: React.FC<PersonalInfoEditorProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Profile Image URL
+              Profile Image
             </label>
-            <input
-              type="url"
-              value={personalInfo.profileImage}
-              onChange={(e) => handleChange("profileImage", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="https://example.com/profile.jpg"
-            />
+            <div className="space-y-2">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              <input
+                type="url"
+                value={personalInfo.profileImage}
+                onChange={(e) => handleChange("profileImage", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Or paste image URL"
+              />
+            </div>
           </div>
 
           <div>
